@@ -1,0 +1,601 @@
+================================================================================
+  RANGREZ STUDIO - COMPLETE FILE & FOLDER GUIDE
+  A detailed explanation of every file so you can make changes on your own
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1. Project Overview & How It All Fits Together
+2. Root Config Files
+3. app/ Folder (All Pages)
+4. components/ Folder (Reusable Building Blocks)
+5. public/images/ Folder (All Images)
+6. lib/ Folder (Utilities)
+7. hooks/ Folder
+8. components/ui/ Folder (Pre-built UI Components - Mostly Untouched)
+9. How To Make Common Changes (Quick Reference)
+
+
+================================================================================
+1. PROJECT OVERVIEW & HOW IT ALL FITS TOGETHER
+================================================================================
+
+This is a Next.js (App Router) website built with:
+- Next.js 16 (React framework for pages and routing)
+- Tailwind CSS v4 (for all styling using utility classes)
+- TypeScript (JavaScript with type safety)
+- Lucide React (for icons throughout the site)
+
+HOW PAGES WORK:
+  Every folder inside app/ that has a page.tsx file becomes a URL route.
+  - app/page.tsx             => yoursite.com/
+  - app/about/page.tsx       => yoursite.com/about
+  - app/contact/page.tsx     => yoursite.com/contact
+  - app/achievements/page.tsx => yoursite.com/achievements
+  - app/work/murals/page.tsx => yoursite.com/work/murals
+  ...and so on for paintings, graffiti, tableau, beautification
+
+HOW LAYOUT WORKS:
+  app/layout.tsx wraps EVERY page. It contains:
+  - The fonts (Space Grotesk + DM Sans)
+  - The Navbar (appears on top of every page)
+  - The Footer (appears at the bottom of every page)
+  - The global CSS import
+  So if you want to change the navbar or footer on ALL pages, you edit the
+  component files, not each page individually.
+
+
+================================================================================
+2. ROOT CONFIG FILES (you rarely need to touch these)
+================================================================================
+
+FILE: package.json
+  WHAT: Lists all project dependencies (libraries used) and scripts.
+  WHEN TO EDIT: Only if you need to add a new library/package.
+
+FILE: next.config.mjs
+  WHAT: Next.js configuration.
+  CURRENT SETTINGS:
+    - typescript.ignoreBuildErrors: true (allows deploying even with TS warnings)
+    - images.unoptimized: true (images served as-is without Next.js optimization)
+  WHEN TO EDIT: Rarely. If you want to enable image optimization, set
+    images.unoptimized to false.
+
+FILE: tsconfig.json
+  WHAT: TypeScript configuration. Sets up path aliases like @/ to point to root.
+  WHEN TO EDIT: Never, unless you understand TypeScript config deeply.
+
+FILE: postcss.config.mjs
+  WHAT: PostCSS configuration for processing CSS. Used by Tailwind.
+  WHEN TO EDIT: Never.
+
+FILE: components.json
+  WHAT: Configuration for shadcn/ui component library.
+  WHEN TO EDIT: Never.
+
+
+================================================================================
+3. app/ FOLDER - ALL YOUR PAGES
+================================================================================
+
+-------------------------------------------------------------------------------
+FILE: app/globals.css
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  This is the MASTER STYLESHEET for the entire website. It defines:
+
+  1. COLOR THEME (lines 6-39, inside :root { })
+     All colors used across the site are defined here as CSS variables using
+     the oklch color format. The key colors are:
+     - --background: Very dark blue-black (the page background)
+     - --foreground: Off-white (main text color)
+     - --primary: Warm golden/amber (brand color - used for headings,
+       buttons, links, highlights)
+     - --accent: Coral/red-orange (secondary highlight color)
+     - --card: Slightly lighter dark (card backgrounds)
+     - --muted-foreground: Gray (for secondary text, descriptions)
+     - --border: Dark gray (for borders and dividers)
+     - --secondary: Dark gray-blue (for alternating section backgrounds)
+
+  2. FONT DEFINITIONS (lines 42-44, inside @theme inline { })
+     - --font-sans: Space Grotesk (the main font used everywhere)
+     - --font-serif: DM Sans (secondary font, available via font-serif class)
+
+  3. MARQUEE ANIMATION (bottom of file)
+     The scrolling text animation used in the hero section.
+
+HOW TO CHANGE COLORS:
+  To change the primary brand color, edit the --primary line.
+  To change the background, edit --background.
+  The oklch format is: oklch(lightness chroma hue)
+  - Lightness: 0 (black) to 1 (white)
+  - Chroma: 0 (gray) to ~0.37 (most vivid)
+  - Hue: 0-360 degrees (0=red, 55=amber, 120=green, 240=blue, 330=pink)
+
+  Example: To make the primary color blue instead of amber:
+    --primary: oklch(0.65 0.2 240);
+
+-------------------------------------------------------------------------------
+FILE: app/layout.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  The ROOT LAYOUT - wraps every single page on the site. Think of it as
+  the "frame" that surrounds all content.
+
+  1. FONTS (lines 8-18):
+     Loads two Google Fonts:
+     - Space Grotesk: Bold, modern geometric font (used for headings & body)
+     - DM Sans: Clean sans-serif (available as secondary font)
+
+  2. METADATA (lines 20-42):
+     SEO information that appears in search results and browser tabs:
+     - title: "Rangrez Studio | Murals, Paintings & Beautification"
+     - description: Long description for search engines
+     - keywords: Search terms the site should rank for
+     TO CHANGE: Edit the title and description strings directly.
+
+  3. THE ACTUAL LAYOUT (lines 50-62):
+     Every page gets:
+     - <Navbar /> at the top (imported from components/navbar.tsx)
+     - The page content in the middle (the {children} part)
+     - <Footer /> at the bottom (imported from components/footer.tsx)
+
+  TO CHANGE THE COMPANY NAME IN BROWSER TAB:
+     Edit the "title" field inside metadata.
+
+-------------------------------------------------------------------------------
+FILE: app/page.tsx (HOME PAGE - yoursite.com/)
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  The homepage. It simply assembles 4 sections by importing and stacking
+  these components:
+  1. <HeroSection />    - The big hero banner with background image
+  2. <AboutPreview />   - Quick about section with team photo + stats
+  3. <WorkCategories /> - Grid of 5 work categories with images
+  4. <ContactSection /> - Contact info + CTA to get in touch
+
+  TO ADD A NEW SECTION: Import a new component and add it in the list.
+  TO REMOVE A SECTION: Delete or comment out the component line.
+  TO REORDER: Move the component lines up or down.
+
+-------------------------------------------------------------------------------
+FILE: app/about/page.tsx (ABOUT PAGE - yoursite.com/about)
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  Full about page with 4 sections:
+
+  1. HERO (top): Two-column layout with story text on left, team photo on right.
+     - TO CHANGE THE STORY: Edit the paragraph text inside the <p> tags.
+     - TO CHANGE THE IMAGE: Replace "/images/about-team.jpg" with your new
+       image path (put the image file in public/images/).
+
+  2. VALUES SECTION: 4 cards showing company values (Craftsmanship, Bold
+     Expression, Transformation, Vision).
+     - DEFINED IN: The "values" array at the top of the file (lines 13-34).
+     - Each value has: icon, title, description.
+     - TO CHANGE: Edit the strings in the values array.
+     - TO ADD/REMOVE A VALUE: Add or remove an object from the array.
+
+  3. TIMELINE SECTION: A vertical timeline showing the company journey.
+     - DEFINED IN: The "timeline" array (lines 36-60).
+     - Each entry has: year, title, description.
+     - TO UPDATE: Edit the year/title/description strings, or add new entries.
+
+  4. CTA SECTION: "Ready to Create Something Bold?" call-to-action.
+
+-------------------------------------------------------------------------------
+FILE: app/achievements/page.tsx (ACHIEVEMENTS - yoursite.com/achievements)
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  Achievements page with 4 sections:
+
+  1. HERO: Full-width banner with achievement-1.jpg as background.
+
+  2. STATS BAR: 4 statistics displayed in a row.
+     - DEFINED IN: The "stats" array (lines 12-17).
+     - Each stat has: label, value, icon.
+     - TO CHANGE NUMBERS: Edit the "value" strings (e.g., "150+" to "200+").
+
+  3. MILESTONES: 6 detailed achievement cards with alternating layout.
+     - DEFINED IN: The "milestones" array (lines 19-68).
+     - Each has: year, title, description, image, category.
+     - TO REPLACE WITH REAL ACHIEVEMENTS: Edit these objects with your
+       actual awards, projects, and dates.
+     - TO CHANGE IMAGES: Replace the image path strings and put your real
+       photos in public/images/.
+
+  4. TESTIMONIALS: 3 client review cards.
+     - DEFINED IN: The "testimonials" array (lines 70-88).
+     - Each has: quote, name, role.
+     - TO UPDATE: Replace with real client testimonials.
+
+  5. CTA: Final call-to-action section.
+
+-------------------------------------------------------------------------------
+FILE: app/contact/page.tsx (CONTACT - yoursite.com/contact)
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  Full contact page. This is a CLIENT COMPONENT ("use client" at top) because
+  it has interactive form state.
+
+  SECTIONS:
+  1. HERO: Title + subtitle text.
+
+  2. CONTACT INFO CARDS: 4 cards (Phone, Email, Address, Hours).
+     - DEFINED IN: The "contactInfo" array (lines 5-32).
+     - TO CHANGE YOUR PHONE: Edit the "value" and "href" in the Phone entry.
+     - TO CHANGE EMAIL: Edit the Mail entry.
+     - TO CHANGE ADDRESS: Edit the MapPin entry.
+
+  3. CONTACT FORM + SIDEBAR:
+     Left side (3/5 width): A project inquiry form with:
+       - Name, Email, Phone fields
+       - Service dropdown (defined in "services" array, lines 34-43)
+       - Budget dropdown (defined in "budgetRanges" array, lines 45-52)
+       - Message textarea
+       - Submit button
+     NOTE: The form currently only shows a "Message Sent!" confirmation
+     visually. It does NOT actually send emails. To make it functional, you
+     would need to add a backend service (like Formspree, EmailJS, or a
+     server action).
+
+     Right side (2/5 width):
+       - Google Maps embed of Jammu
+       - Social media links (Instagram, Facebook)
+       - Quick response WhatsApp card
+
+  4. FAQ SECTION: 5 expandable question/answer cards.
+     - DEFINED IN: The "faqs" array (lines 54-85).
+     - Uses native HTML <details>/<summary> for accordion behavior.
+     - TO EDIT: Change the question/answer strings in the array.
+
+  TO CHANGE THE MAP LOCATION:
+    Find the <iframe> with the Google Maps embed URL and replace it with
+    your specific business location embed URL from Google Maps.
+
+  TO CHANGE SOCIAL LINKS:
+    Find the Instagram and Facebook <a> tags and update the href URLs.
+
+-------------------------------------------------------------------------------
+FILES: app/work/murals/page.tsx
+       app/work/paintings/page.tsx
+       app/work/graffiti/page.tsx
+       app/work/tableau/page.tsx
+       app/work/beautification/page.tsx
+-------------------------------------------------------------------------------
+WHAT THEY DO:
+  These 5 pages all follow the EXACT SAME PATTERN. Each one:
+  1. Defines SEO metadata (title + description for that category)
+  2. Defines a "projects" array with 6 project entries
+  3. Passes everything to the shared <ProjectGallery /> component
+
+  Each project entry has:
+  - title: Project name
+  - description: Detailed description of the work
+  - image: Path to the image file (in public/images/)
+  - location: Where the project was done
+  - year: When it was completed
+  - category: The type of work
+
+  TO UPDATE WITH YOUR REAL WORK:
+  1. Open the relevant file (e.g., app/work/murals/page.tsx)
+  2. Edit the objects inside the "projects" array
+  3. Replace the title, description, location, year with real data
+  4. Put your actual project photos in public/images/ and update the
+     image paths accordingly
+  5. You can add more than 6 projects or reduce to fewer - just add/remove
+     objects from the array.
+
+  TO ADD A COMPLETELY NEW CATEGORY:
+  1. Create a new folder: app/work/your-category/
+  2. Create page.tsx inside it (copy any existing work page as template)
+  3. Update the projects array with your data
+  4. Add a navigation link in components/navbar.tsx (the navLinks array)
+  5. Add a link in components/footer.tsx (the workLinks array)
+  6. Add a card in components/work-categories.tsx (the categories array)
+
+
+================================================================================
+4. components/ FOLDER - REUSABLE BUILDING BLOCKS
+================================================================================
+
+-------------------------------------------------------------------------------
+FILE: components/navbar.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  The top navigation bar visible on every page. It is a CLIENT COMPONENT
+  ("use client") because it manages the mobile menu open/close state.
+
+  STRUCTURE:
+  - Left: Brand name "RANGREZ Studio" (links to home)
+  - Center/Right (desktop): All navigation links in a row
+  - Right (mobile): Hamburger menu icon that toggles a dropdown
+
+  NAVIGATION LINKS are defined in the "navLinks" array (lines 7-17).
+  Each link has a href (URL path) and label (display text).
+
+  TO ADD A NEW PAGE LINK: Add a new { href: "/your-path", label: "Label" }
+  object to the navLinks array.
+
+  TO CHANGE THE BRAND NAME: Edit the text "RANGREZ" and "Studio" in the
+  JSX (around line 28-30).
+
+  TO REMOVE A LINK: Delete the corresponding object from navLinks.
+
+-------------------------------------------------------------------------------
+FILE: components/footer.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  The site footer visible on every page. Contains 4 columns:
+  1. Brand name + short description
+  2. "Our Work" links (defined in workLinks array)
+  3. "Company" links (defined in companyLinks array)
+  4. Contact info (phone, email, address with icons)
+  Plus a bottom bar with copyright and tagline.
+
+  TO CHANGE CONTACT INFO: Edit the text strings in the "Get in Touch"
+  section (phone number, email, address).
+
+  TO CHANGE THE COPYRIGHT: Edit the text at the bottom of the component.
+
+-------------------------------------------------------------------------------
+FILE: components/hero-section.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  The big hero banner on the homepage. Contains:
+  - Full-screen background image (hero-mural.jpg) with dark overlay
+  - "Jammu's Creative Studio" label
+  - Main headline: "We Paint Bold Stories On Walls"
+  - Subtext describing services
+  - Two buttons: "Start a Project" (goes to /contact) and "View Our Work"
+    (goes to /work/murals)
+  - A scrolling marquee bar at the bottom with service keywords
+
+  TO CHANGE THE HEADLINE: Edit the <h1> text around line 29-33.
+  TO CHANGE THE BACKGROUND IMAGE: Replace "/images/hero-mural.jpg".
+  TO CHANGE BUTTON TEXT/LINKS: Edit the <Link> components around line 38-50.
+
+-------------------------------------------------------------------------------
+FILE: components/about-preview.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  The "About Us" preview section on the homepage (not the full about page).
+  Two-column layout:
+  - Left: Team photo
+  - Right: Short description, 3 stats (150+ Projects, 8+ Years, 50+ Clients),
+    and "Learn More About Us" link
+
+  TO CHANGE STATS: Edit the numbers and labels in the stats grid (lines 40-52).
+  TO CHANGE IMAGE: Replace "/images/about-team.jpg".
+
+-------------------------------------------------------------------------------
+FILE: components/work-categories.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  A grid of 5 clickable cards on the homepage, one for each work category.
+  The first card (Murals) spans 2 columns and 2 rows for emphasis.
+
+  CATEGORIES are defined in the "categories" array (lines 5-34).
+  Each has: title, description, image, href (link to the work page).
+
+  Clicking any card navigates to that category's work page.
+
+  TO CHANGE THE FEATURED CATEGORY: The first item in the array gets the
+  large card treatment. Reorder the array to change which is featured.
+
+-------------------------------------------------------------------------------
+FILE: components/contact-section.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  The contact preview section on the homepage (not the full contact page).
+  Two-column layout:
+  - Left: Contact info (phone, email, address) with icons
+  - Right: CTA card with "Have a project in mind?" + button to /contact
+
+  TO CHANGE CONTACT INFO: Edit the phone/email/address strings directly.
+
+-------------------------------------------------------------------------------
+FILE: components/project-gallery.tsx
+-------------------------------------------------------------------------------
+WHAT IT DOES:
+  A SHARED/REUSABLE component used by ALL 5 work category pages.
+  It receives props (data) and renders:
+  1. Hero section with background image, title, subtitle, description
+  2. Project grid (clickable image cards in a 3-column grid)
+  3. Modal popup (when you click a project, it opens a larger view with
+     full details - image, title, location, year, description, category tag)
+  4. CTA section at the bottom
+
+  This is a CLIENT COMPONENT because it manages the modal state
+  (selectedProject).
+
+  PROPS IT ACCEPTS:
+  - projects: Array of project objects (title, description, image, etc.)
+  - title: Page heading (e.g., "Mural Art")
+  - subtitle: Small label above title (e.g., "Our Specialty")
+  - description: Paragraph below the title
+  - heroImage: Background image for the hero section
+
+  YOU GENERALLY DON'T EDIT THIS FILE. Instead, you edit the data passed
+  to it from each work page (app/work/[category]/page.tsx).
+
+-------------------------------------------------------------------------------
+FILE: components/theme-provider.tsx
+-------------------------------------------------------------------------------
+  A wrapper component for next-themes. Currently not actively used in the
+  layout but available if you want to add dark/light theme toggle later.
+
+
+================================================================================
+5. public/images/ FOLDER - ALL IMAGES
+================================================================================
+
+These are all PLACEHOLDER/STOCK images generated by AI. You should REPLACE
+THEM with your actual project photos.
+
+FILE: hero-mural.jpg
+  USED IN: Homepage hero section background
+  SHOWS: A large colorful mural on a building wall
+
+FILE: about-team.jpg
+  USED IN: Homepage about preview + About page hero
+  SHOWS: Team of artists working on a mural
+
+FILE: mural-1.jpg, mural-2.jpg, mural-3.jpg
+  USED IN: Murals work page + homepage work categories grid
+  SHOW: Various mural artwork examples
+
+FILE: painting-1.jpg, painting-2.jpg, painting-3.jpg
+  USED IN: Paintings work page + homepage work categories grid
+  SHOW: Canvas paintings and fine art
+
+FILE: graffiti-1.jpg, graffiti-2.jpg, graffiti-3.jpg
+  USED IN: Graffiti work page + homepage work categories grid
+  SHOW: Spray paint and street art
+
+FILE: tableau-1.jpg, tableau-2.jpg, tableau-3.jpg
+  USED IN: Tableau work page + homepage work categories grid
+  SHOW: Mixed media decorative art pieces
+
+FILE: beautification-1.jpg, beautification-2.jpg, beautification-3.jpg
+  USED IN: Beautification work page + homepage work categories grid
+  SHOW: Urban/garden beautification projects
+
+FILE: achievement-1.jpg through achievement-5.jpg
+  USED IN: Achievements page milestones
+  SHOW: Award ceremonies, completed landmark projects
+
+HOW TO REPLACE AN IMAGE:
+  1. Name your new photo the same as the old one (e.g., mural-1.jpg)
+  2. Drop it into the public/images/ folder, overwriting the old file
+  3. The website will automatically show the new image
+  OR
+  1. Put your photo in public/images/ with any name (e.g., my-real-mural.jpg)
+  2. Update the image path in the relevant file where it's referenced
+     (e.g., change "/images/mural-1.jpg" to "/images/my-real-mural.jpg")
+
+IMAGE SIZE RECOMMENDATIONS:
+  - Hero backgrounds: At least 1920x1080 pixels
+  - Project gallery images: At least 800x600 pixels
+  - Keep file sizes under 500KB each for fast loading (compress with
+    tinypng.com or similar)
+
+
+================================================================================
+6. lib/ FOLDER
+================================================================================
+
+FILE: lib/utils.ts
+  WHAT: Contains a single utility function called "cn" (classname).
+  USED FOR: Conditionally joining CSS class names together. Used internally
+  by shadcn/ui components.
+  YOU DON'T NEED TO EDIT THIS.
+
+
+================================================================================
+7. hooks/ FOLDER
+================================================================================
+
+FILE: hooks/use-mobile.ts
+  WHAT: A React hook that detects if the user is on a mobile device.
+  Used by some shadcn/ui components internally.
+  YOU DON'T NEED TO EDIT THIS.
+
+FILE: hooks/use-toast.ts
+  WHAT: A React hook for showing toast notification messages.
+  Available if you want to add toast notifications later.
+  YOU DON'T NEED TO EDIT THIS.
+
+
+================================================================================
+8. components/ui/ FOLDER (PRE-BUILT UI LIBRARY)
+================================================================================
+
+This folder contains ~50+ pre-built UI components from the shadcn/ui library.
+These are READY-MADE building blocks (buttons, cards, inputs, dialogs, etc.).
+
+CURRENTLY USED IN THE SITE:
+  - None of these are directly imported in our custom components (we use
+    plain HTML + Tailwind instead for simplicity).
+  - They are AVAILABLE if you want to use them in the future.
+
+EXAMPLES OF WHAT'S AVAILABLE:
+  - accordion.tsx: Collapsible content sections
+  - button.tsx: Styled button component
+  - card.tsx: Card container with header/content/footer
+  - dialog.tsx: Modal/popup dialogs
+  - input.tsx: Styled input fields
+  - select.tsx: Styled dropdown selects
+  - tabs.tsx: Tabbed content switcher
+  - toast.tsx: Notification toasts
+  ...and many more
+
+YOU DON'T NEED TO EDIT ANY OF THESE unless you want to customize the base
+UI component styles.
+
+
+================================================================================
+9. HOW TO MAKE COMMON CHANGES (QUICK REFERENCE)
+================================================================================
+
+CHANGE COMPANY NAME:
+  1. components/navbar.tsx - Edit "RANGREZ" and "Studio" text
+  2. components/footer.tsx - Edit "RANGREZ" and "Studio" text
+  3. app/layout.tsx - Edit the metadata title
+  4. Search for "Rangrez" across all files and update
+
+CHANGE PHONE NUMBER:
+  1. components/footer.tsx - In the Phone section
+  2. components/contact-section.tsx - In the contact info
+  3. app/contact/page.tsx - In the contactInfo array + WhatsApp section
+
+CHANGE EMAIL:
+  1. components/footer.tsx - In the Mail section
+  2. components/contact-section.tsx - In the contact info
+  3. app/contact/page.tsx - In the contactInfo array
+
+CHANGE ADDRESS/CITY:
+  1. components/footer.tsx - In the MapPin section
+  2. components/contact-section.tsx - In the contact info
+  3. app/contact/page.tsx - In the contactInfo array + Google Maps embed
+
+CHANGE BRAND COLORS:
+  1. app/globals.css - Edit the :root color variables (see section 3 above)
+
+REPLACE A PROJECT IMAGE:
+  1. Put new image in public/images/
+  2. Update the image path string in the relevant page file
+
+ADD A NEW PROJECT TO A CATEGORY:
+  1. Open the relevant work page (e.g., app/work/murals/page.tsx)
+  2. Add a new object to the "projects" array following the same structure
+
+MAKE THE CONTACT FORM ACTUALLY SEND EMAILS:
+  The form currently only shows a visual confirmation. To make it work:
+  Option A: Use a service like Formspree (formspree.io)
+    - Sign up, get a form endpoint URL
+    - Change the handleSubmit function to POST data to that URL
+  Option B: Use EmailJS (emailjs.com)
+    - Similar setup, sends email from client side
+  Option C: Add a Next.js API route / Server Action
+    - Create app/api/contact/route.ts
+    - Use nodemailer or similar to send email from server
+
+ADD A NEW PAGE:
+  1. Create a folder: app/your-page-name/
+  2. Create page.tsx inside it (copy an existing page as template)
+  3. Add a link in components/navbar.tsx (navLinks array)
+  4. Optionally add a link in components/footer.tsx
+
+DEPLOY THE WEBSITE:
+  If using Vercel (recommended):
+  1. Push your code to a GitHub repository
+  2. Go to vercel.com, import your repository
+  3. Vercel will auto-detect Next.js and deploy
+  4. You'll get a free URL like your-site.vercel.app
+  5. Connect your custom domain in Vercel dashboard settings
+
+================================================================================
+  END OF GUIDE
+  For questions, refer to: nextjs.org/docs and tailwindcss.com/docs
+================================================================================
